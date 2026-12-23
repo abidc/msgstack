@@ -130,6 +130,10 @@ Once connected, your AI assistant discovers all tools automatically via the `sys
 | `list_canon_domains` | List all Canon Domains — call first to orient yourself |
 | `search_canon` | Semantic + keyword search across approved Canon Entries (drafts hidden by default) |
 | `get_graph_connections` | Deterministic graph traversal — verbatim approved Canon Entries |
+| `traverse_graph` | Walk the knowledge graph outward from one or more entries, by hop count and relationship type |
+| `get_impact` | Blast radius of an edit: everything downstream (`DEPENDS_ON` / `INFORMS`) that goes stale if this entry changes |
+| `link_assertions` | Create a typed relationship (default `DEPENDS_ON`) between two entries, with provenance |
+| `classify_request` | Route free text to one of a fixed set of options (intent / skill / domain); uses a decision model if configured |
 | `set_active_domain` | Pin a Canon Domain as active for the session |
 | `get_canon_domain` | Retrieve a full Canon Domain (entries carry status, tier, and DRI) |
 | `compare_canon_domains` | Side-by-side comparison of Canon Domains |
@@ -169,7 +173,7 @@ Once connected, your AI assistant discovers all tools automatically via the `sys
 
 ## Admin UI
 
-Navigate to `http://localhost:8001/` for the web interface (styled with the [ATLAS design system](docs/BRAND_GUIDELINES.md) — ink on paper, night chapter dark mode):
+Navigate to `http://localhost:8001/` for the web interface (light "LEDGER" theme over the [ATLAS design system](docs/BRAND_GUIDELINES.md) — ink on paper, night chapter dark mode):
 
 | Section | What you can do |
 |---------|----------------|
@@ -233,7 +237,7 @@ run_server.py            # PathRouter: /mcp → FastMCP, /* → FastAPI
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | str | Canon domain name |
-| `grounding_type` | enum | `message_house` / `brand_guide` / `competitive_brief` / `corp_narrative` / `persona_library` |
+| `grounding_type` | enum | `message_house` / `brand_guide` / `competitive_brief` / `corp_narrative` / `persona_library` / `engineering_spec` / `policy_shield` |
 | `positioning` / `tagline` / `differentiation` / `audience` / `brand_personality` | str | Brand foundation fields |
 | `department` | str | Owning department (drives Browse UX and API-key scoping) |
 | `parent_domain_id` + `inheritance_policy` | — | Sub-canons: `full` / `selective_override` / `vocab_constrained` / `autonomous` |
@@ -259,6 +263,8 @@ run_server.py            # PathRouter: /mcp → FastMCP, /* → FastAPI
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `OPENROUTER_API_KEY` | **Yes** | — | LLM structuring, generation, embeddings — all routed through OpenRouter (`src/config.py`); `OPENAI_API_KEY` works as a fallback key for existing deployments |
+| `LLM_BASE_URL` | No | `https://openrouter.ai/api/v1` | OpenAI-compatible endpoint for all LLM traffic; point it at any compatible gateway |
+| `DECISION_MODEL_URL` | No | — | Optional self-hosted decision model for `classify_request`; falls back to the configured LLM |
 | `DATABASE_URL` | No | `sqlite:///msgstack.db` | SQLAlchemy URL |
 | `TURBOVEC_INDEX_PATH` | No | `data/msgstack_vectors.tvim` | Local vector index path |
 | `MSGSTACK_BASE_URL` | No | `http://localhost:8001` | Base URL for artifact links |
@@ -291,9 +297,11 @@ See [ROADMAP.md](ROADMAP.md) for the full versioned roadmap.
 - `v0.9 (wave 1)` — Alignment scoring engine, ingestion conflict detection, controlled vocabulary, sub-canons with inheritance, artifact-entry bindings with drift flagging, multi-agent layer + Canon Navigator
 - `v0.9 (wave 2)` — Content tiering with verbatim enforcement, DRI ownership with transfer trail, query audit log, ATLAS design system across the app
 
+- `v0.9 (wave 3)` — `engineering_spec` and `policy_shield` grounding types alongside Message House; competitive-intel capture (competitor document import, gap analysis); audience/channel generation profiles; Canon Health Score tracked over time; graph impact analysis (`get_impact`, `traverse_graph`, `link_assertions`); optional decision-model routing (`classify_request`); conversational Slack and Teams agent (`agent/`) that calls the MCP tools and returns cited, tier-aware answers
+
 **Coming next:**
 - `v0.9` — Content SLA & freshness triggers, dual-output citation-marked review copy, tier-aware graph-only retrieval routing
-- `v1.0` — Content CI/CD promotion pipeline, golden query dataset & retrieval benchmarking, identity-scoped retrieval (SSO/OIDC), cross-department grounding types (`engineering_spec`, `policy_shield`)
+- `v1.0` — Content CI/CD promotion pipeline, golden query dataset & retrieval benchmarking, identity-scoped retrieval (SSO/OIDC)
 
 ---
 
